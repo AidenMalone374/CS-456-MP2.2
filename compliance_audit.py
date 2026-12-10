@@ -6,6 +6,8 @@ BASE_URL = os.getenv("TARGET_URL", "http://127.0.0.1:8000").rstrip("/")
 COOKIE_NAME = os.getenv("SESSION_COOKIE", "sid")
 TIMEOUT = 5
 
+# helper methods
+
 def csrf_extract(html: str) -> str:
     match = re.search(r'name=["\']_csrf["\'][^>]*value=["\']([^"\']+)["\']', html)
     if not match:
@@ -42,17 +44,15 @@ def test_sr1():
 
 def test_sr2():
     
-    print("creating new session and logging in as user1.\n")
+    # create new session and log in as user1
     user1 = requests.Session()
     assert login(user1, "user1", "user1pass").status_code == 303
-    print("login as user1 successful. \n")
     
-    print("requesting admin dashboard as user1. \n")
+    # requesting admin dashboard as user1
     pseudo_admin = user1.get(f"{BASE_URL}/admin", allow_redirects = False, timeout = TIMEOUT)
     assert pseudo_admin.status_code == 403
-    print ("admin dashboard retrieval successful. \n")
     
-    print("requesting item owned by user2. \n")
+    # requesting item owned by user2.
     user2_request = user1.get(f"{BASE_URL}/items/4", allow_redirects = False, timeout = TIMEOUT)
     assert user2_request.status_code == 404
     assert "Toner" not in user2_request.text
